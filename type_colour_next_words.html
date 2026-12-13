@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYPE COLOUR - Typing Arena</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #101827;
+    font-family: Arial, sans-serif;
+    color: white;
+    transition: background 0.25s ease;
+    padding: 25px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.logo span { color: #00e5ff; }
+
+.stats {
+    display: flex;
+    gap: 15px;
+}
+
+.stat {
+    background: rgba(255,255,255,0.12);
+    padding: 13px 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat small {
+    display: block;
+    color: #aaa;
+    margin-bottom: 5px;
+}
+
+.stat strong { font-size: 22px; }
+
+.layout {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    gap: 25px;
+}
+
+.game {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+}
+
+.game h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #bbb;
+    margin-bottom: 25px;
+}
+
+#typingInput {
+    display: block;
+    width: 100%;
+    min-height: 230px;
+    padding: 20px;
+    resize: vertical;
+    font-family: Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.7;
+    text-align: left;
+    border: 2px solid #00d9ff;
+    outline: none;
+    border-radius: 12px;
+    background: #111827;
+    color: white;
+}
+
+#typingInput::placeholder { color: #8994a7; }
+
+#typingInput:focus {
+    box-shadow: 0 0 15px #00d9ff;
+}
+
+.live-stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 14px;
+    background: rgba(0,0,0,0.22);
+    border-radius: 10px;
+    color: #ddd;
+    font-size: 14px;
+}
+
+.live-stats strong { color: #00e5ff; }
+
+.progress-box {
+    margin-top: 25px;
+    color: #ddd;
+}
+
+.progress {
+    height: 10px;
+    background: #333;
+    border-radius: 20px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #00e5ff;
+    transition: width 0.3s;
+}
+
+.practice {
+    margin-top: 25px;
+    background: rgba(0,0,0,0.2);
+    padding: 15px;
+    border-radius: 12px;
+    color: #ddd;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.practice-controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+.practice-controls button { margin-top:12px; }
+#wordEditor {
+    display:none; width:100%; min-height:120px; margin-top:14px; padding:12px;
+    border:1px solid #00d9ff; border-radius:10px; background:#111827;
+    color:white; font:15px/1.6 Arial,sans-serif; resize:vertical;
+}
+#wordEditor:focus { outline:none; box-shadow:0 0 12px #00d9ff; }
+#wordEditor.visible { display:block; }
+
+button {
+    border: none;
+    padding: 13px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #00d9ff;
+    color: #111;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: white;
+}
+
+#message {
+    margin-top: 18px;
+    color: #00ffae;
+    min-height: 22px;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ball-card, .trophy-card {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    text-align: center;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+
+.ball {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    margin: 15px auto;
+    background: linear-gradient(135deg,#00e5ff,#0055ff);
+    box-shadow: 0 0 25px #00d9ff;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+.trophy-card { text-align: left; }
+
+.trophy-card h3 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.trophy {
+    padding: 9px 5px;
+    border-bottom: 1px solid #ffffff20;
+    font-size: 13px;
+    color: #999;
+}
+
+.trophy.unlocked {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.trophy span { float: right; }
+
+@media(max-width:750px) {
+    .layout { grid-template-columns: 1fr; }
+
+    .side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    header { justify-content: center; }
+
+    .stats {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .game { padding: 20px; }
+}
+
+@media(max-width:450px) {
+    body { padding: 12px; }
+    .side { grid-template-columns: 1fr; }
+    .stat { padding: 10px 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">TYPE <span>COLOUR</span></div>
+
+    <div class="stats">
+        <div class="stat">
+            <small>YOUR SCORE</small>
+            <strong id="score">0</strong>
+        </div>
+        <div class="stat">
+            <small>BEST SCORE</small>
+            <strong id="best">0</strong>
+        </div>
+        <div class="stat">
+            <small>TROPHIES</small>
+            <strong id="totalTrophies">0</strong>
+        </div>
+    </div>
+</header>
+
+<div class="layout">
+
+    <main class="game">
+        <h1>⌨ TYPING ARENA</h1>
+        <p class="subtitle">
+            Type anything you want. There is no word or character limit!
+        </p>
+
+        <textarea
+            id="typingInput"
+            placeholder="Start typing anything here... Keep going as long as you want!"
+            autocomplete="off"
+            spellcheck="false"
+        ></textarea>
+
+        <div class="live-stats">
+            <span>Characters: <strong id="charCount">0</strong></span>
+            <span>Words: <strong id="wordCount">0</strong></span>
+            <span>Points earned this session: <strong id="sessionPoints">0</strong></span>
+        </div>
+
+        <div class="progress-box">
+            <span>Next Trophy Progress</span>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div id="message">
+            Start typing to earn points!
+        </div>
+
+        <div class="practice">
+            <b>Practice words and ideas:</b>
+            <br><br>
+            ( <span id="practiceWords"></span> )
+            <br><br>
+            <small>These are suggestions only. You can type any words, sentences or paragraphs.</small>
+            <div class="practice-controls">
+                <button type="button" onclick="nextWords()">NEXT WORDS</button>
+                <button type="button" onclick="toggleWordEditor()">EDIT WORDS</button>
+            </div>
+            <textarea id="wordEditor" placeholder="Enter your words separated by commas or new lines..."></textarea>
+            <div class="practice-controls" id="editorActions" style="display:none;">
+                <button type="button" onclick="saveCustomWords()">SAVE WORDS</button>
+                <button type="button" onclick="toggleWordEditor(false)">CANCEL</button>
+            </div>
+        </div>
+
+        <button onclick="restartGame()">RESTART GAME</button>
+    </main>
+
+    <aside class="side">
+        <div class="ball-card">
+            <h3>Colour Magic</h3>
+            <div class="ball" id="ball"></div>
+            <small>Press any key from A-Z to change the background</small>
+        </div>
+
+        <div class="trophy-card">
+            <h3>🏆 Achievements</h3>
+            <div id="trophyList"></div>
+        </div>
+    </aside>
+
+</div>
+
+<script>
+
+// 26 different colours for A-Z
+const colors = {
+    A:"#FF5733",
+    B:"#000000",
+    C:"#00FFFF",
+    D:"#9400D3",
+    E:"#50C878",
+    F:"#FF00FF",
+    G:"#008000",
+    H:"#FF69B4",
+    I:"#4B0082",
+    J:"#F4A460",
+    K:"#FFD700",
+    L:"#00FF00",
+    M:"#800000",
+    N:"#000080",
+    O:"#FFA500",
+    P:"#800080",
+    Q:"#7FFFD4",
+    R:"#FF0000",
+    S:"#C0C0C0",
+    T:"#008080",
+    U:"#E6E6FA",
+    V:"#EE82EE",
+    W:"#FFFFFF",
+    X:"#A52A2A",
+    Y:"#FFFF00",
+    Z:"#0000FF"
+};
+
+// Practice suggestions. Use NEXT WORDS to cycle through them,
+// or EDIT WORDS to replace them with your own list.
+const defaultWords = [
+    "javascript", "computer", "developer", "keyboard", "programming",
+    "website", "technology", "internet", "software", "hardware",
+    "creative", "success", "future", "education", "knowledge", "algorithm",
+    "database", "artificial intelligence", "application", "design", "freedom",
+    "challenge", "achievement", "innovation", "development", "universe",
+    "science", "adventure", "practice", "function", "variable", "network",
+    "security", "framework", "frontend", "backend", "fullstack", "interface",
+    "experience", "structure", "language", "compiler", "execution", "debugging",
+    "testing", "project", "solution", "problem", "logic", "system", "process",
+    "analysis", "research", "learning", "training", "professional", "business",
+    "career", "opportunity", "communication", "confidence", "personality",
+    "productivity", "performance", "management", "leadership", "responsibility",
+    "discipline", "determination", "motivation", "inspiration", "imagination",
+    "possibility", "potential", "ambition", "excellence", "consistency",
+    "dedication", "concentration", "intelligence", "curiosity", "discovery",
+    "exploration", "experiment", "observation", "automation", "robotics",
+    "machine learning", "cybersecurity", "artificial", "digital", "virtual",
+    "modern", "advanced", "creative thinking", "critical thinking", "achievement"
+];
+
+let practiceWords = JSON.parse(localStorage.getItem("typingCustomWords") || "null") || defaultWords;
+let wordIndex = 0;
+const wordsPerPage = 7;
+
+// Trophy milestones
+const milestones = [
+    100, 500, 1000, 1500, 2000,
+    3500, 5000, 7500, 10000, 20000
+];
+
+// Saved account data for this browser
+let score = Number(localStorage.getItem("typingScore")) || 0;
+let best = Number(localStorage.getItem("typingBest")) || 0;
+
+let earned = JSON.parse(
+    localStorage.getItem("typingTrophies") || "[]"
+);
+
+// Points earned during this page session
+let sessionPoints = 0;
+let previousLength = 0;
+
+const input = document.getElementById("typingInput");
+const message = document.getElementById("message");
+
+// Change background whenever A-Z is pressed
+document.addEventListener("keydown", function(event) {
+    const key = event.key.toUpperCase();
+
+    if (colors[key]) {
+        document.body.style.backgroundColor = colors[key];
+
+        document.getElementById("ball").style.background =
+            `linear-gradient(135deg, white, ${colors[key]})`;
+
+        document.getElementById("ball").style.boxShadow =
+            `0 0 30px ${colors[key]}`;
+    }
+});
+
+// Display the current group of practice words.
+function updatePractice() {
+    if (!practiceWords.length) {
+        document.getElementById("practiceWords").textContent = "No words added yet.";
+        return;
+    }
+
+    const selected = [];
+    for (let i = 0; i < Math.min(wordsPerPage, practiceWords.length); i++) {
+        selected.push(practiceWords[(wordIndex + i) % practiceWords.length]);
+    }
+    document.getElementById("practiceWords").textContent = selected.join("  |  ");
+}
+
+// Move to the next group of words.
+function nextWords() {
+    if (!practiceWords.length) return;
+    wordIndex = (wordIndex + wordsPerPage) % practiceWords.length;
+    updatePractice();
+}
+
+// Open or close the custom word editor.
+function toggleWordEditor(show) {
+    const editor = document.getElementById("wordEditor");
+    const actions = document.getElementById("editorActions");
+    const shouldShow = show === undefined ? !editor.classList.contains("visible") : show;
+    editor.classList.toggle("visible", shouldShow);
+    actions.style.display = shouldShow ? "flex" : "none";
+    if (shouldShow) {
+        editor.value = practiceWords.join(", ");
+        editor.focus();
+    }
+}
+
+// Save a user-provided list (comma- or line-separated) in this browser.
+function saveCustomWords() {
+    const raw = document.getElementById("wordEditor").value;
+    const updated = raw.split(/[\n,]+/).map(word => word.trim()).filter(Boolean);
+    if (!updated.length) {
+        message.textContent = "Please enter at least one practice word.";
+        return;
+    }
+    practiceWords = [...new Set(updated)];
+    localStorage.setItem("typingCustomWords", JSON.stringify(practiceWords));
+    wordIndex = 0;
+    updatePractice();
+    toggleWordEditor(false);
+    message.textContent = "Your practice words have been saved!";
+}
+
+// Unlimited typing and score logic
+input.addEventListener("input", function() {
+    const typedText = input.value;
+    const currentLength = typedText.length;
+
+    // Award points only for newly added characters.
+    // Deleting text does not remove previously earned points.
+    if (currentLength > previousLength) {
+        const addedCharacters = currentLength - previousLength;
+
+        score += addedCharacters;
+        sessionPoints += addedCharacters;
+    }
+
+    previousLength = currentLength;
+
+    // Live character count
+    document.getElementById("charCount").textContent =
+        currentLength.toLocaleString();
+
+    // Live word count
+    const wordsTyped = typedText.trim()
+        ? typedText.trim().split(/\s+/).length
+        : 0;
+
+    document.getElementById("wordCount").textContent =
+        wordsTyped.toLocaleString();
+
+    document.getElementById("sessionPoints").textContent =
+        sessionPoints.toLocaleString();
+
+    if (currentLength > 0) {
+        message.textContent = "Keep typing! Every new character earns 1 point.";
+    } else {
+        message.textContent = "Start typing to earn points!";
+    }
+
+    updateGame();
+});
+
+// Update score, best score and trophies
+function updateGame() {
+    if (score > best) {
+        best = score;
+    }
+
+    let newlyUnlocked = [];
+
+    milestones.forEach(points => {
+        if (score >= points && !earned.includes(points)) {
+            earned.push(points);
+            newlyUnlocked.push(points);
+        }
+    });
+
+    if (newlyUnlocked.length > 0) {
+        message.textContent =
+            "🏆 TROPHY UNLOCKED! " +
+            newlyUnlocked.map(p => p.toLocaleString()).join(", ") +
+            " points!";
+    }
+
+    localStorage.setItem("typingScore", score);
+    localStorage.setItem("typingBest", best);
+    localStorage.setItem("typingTrophies", JSON.stringify(earned));
+
+    document.getElementById("score").textContent =
+        score.toLocaleString();
+
+    document.getElementById("best").textContent =
+        best.toLocaleString();
+
+    document.getElementById("totalTrophies").textContent =
+        earned.length;
+
+    updateTrophies();
+    updateProgress();
+}
+
+// Trophy display
+function updateTrophies() {
+    const list = document.getElementById("trophyList");
+    list.innerHTML = "";
+
+    milestones.forEach(points => {
+        const unlocked = earned.includes(points);
+        const div = document.createElement("div");
+
+        div.className = unlocked ? "trophy unlocked" : "trophy";
+
+        div.innerHTML = `
+            🏆 ${points.toLocaleString()} Points
+            <span>${unlocked ? "✓" : "🔒"}</span>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+// Progress towards next trophy
+function updateProgress() {
+    const next = milestones.find(p => score < p);
+
+    if (!next) {
+        document.getElementById("progressBar").style.width = "100%";
+        return;
+    }
+
+    const previous =
+        [...milestones].reverse().find(p => score >= p) || 0;
+
+    const percentage =
+        ((score - previous) / (next - previous)) * 100;
+
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+}
+
+// Restart current score and clear typing area.
+// Best score and unlocked trophies remain saved.
+function restartGame() {
+    score = 0;
+    sessionPoints = 0;
+    previousLength = 0;
+
+    input.value = "";
+
+    document.getElementById("charCount").textContent = "0";
+    document.getElementById("wordCount").textContent = "0";
+    document.getElementById("sessionPoints").textContent = "0";
+
+    message.textContent = "New game started! Good luck!";
+
+    localStorage.setItem("typingScore", 0);
+
+    document.getElementById("score").textContent = "0";
+
+    updateProgress();
+    input.focus();
+}
+
+// Initial setup
+document.getElementById("score").textContent =
+    score.toLocaleString();
+
+document.getElementById("best").textContent =
+    best.toLocaleString();
+
+document.getElementById("totalTrophies").textContent =
+    earned.length;
+
+updateTrophies();
+updateProgress();
+updatePractice();
+
+</script>
+
+</body>
+</html>
